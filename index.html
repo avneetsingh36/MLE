@@ -1,0 +1,425 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinterest MLE — Prep Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,900&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4ede1;
+    --paper-2:#efe6d6;
+    --ink:#241d17;
+    --ink-soft:#6b5f51;
+    --line:#d8cbb6;
+    --accent:#bb3a23;
+    --accent-soft:#e7d9c4;
+    --done:#7a7a4e;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 18px 40px -28px rgba(50,30,10,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Newsreader",Georgia,serif;
+    font-size:17px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(rgba(120,90,50,.05) 1px, transparent 1px);
+    background-size:4px 4px;
+    min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 22px 120px}
+
+  /* Header */
+  header{
+    padding:54px 0 26px;
+  }
+  .eyebrow{
+    font-size:12.5px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin:0 0 14px;
+    font-family:"Newsreader",serif;
+  }
+  h1{
+    font-family:"Fraunces",serif;font-weight:900;
+    font-size:clamp(38px,7vw,62px);line-height:.98;margin:0 0 10px;
+    letter-spacing:-.01em;
+  }
+  h1 em{font-style:italic;color:var(--accent);font-weight:500}
+  .sub{color:var(--ink-soft);font-size:18px;margin:0;max-width:48ch}
+
+  /* Sticky progress */
+  .meter{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(var(--paper) 72%, transparent);
+    padding:14px 0 18px;margin-top:14px;
+  }
+  .meter-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:9px}
+  .meter-label{font-family:"Fraunces",serif;font-weight:600;font-size:15px;letter-spacing:.02em}
+  .meter-pct{font-family:"Fraunces",serif;font-weight:900;font-size:26px;font-variant-numeric:tabular-nums}
+  .meter-pct small{font-size:14px;color:var(--ink-soft);font-weight:500;margin-left:4px}
+  .bar{height:9px;background:var(--accent-soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8442f,#a83014);border-radius:99px;transition:width .55s cubic-bezier(.2,.8,.2,1)}
+
+  /* Sections */
+  details{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    margin:14px 0;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    opacity:0;transform:translateY(10px);
+    animation:rise .5s forwards;
+  }
+  @keyframes rise{to{opacity:1;transform:none}}
+  summary{
+    list-style:none;cursor:pointer;padding:18px 20px;
+    display:flex;align-items:center;gap:14px;
+    user-select:none;
+  }
+  summary::-webkit-details-marker{display:none}
+  .chev{transition:transform .3s;color:var(--ink-soft);flex:0 0 auto;font-size:14px}
+  details[open] .chev{transform:rotate(90deg)}
+  .s-num{
+    font-family:"Fraunces",serif;font-weight:900;font-size:15px;
+    color:var(--accent);background:var(--paper);
+    border:1px solid var(--line);border-radius:8px;
+    width:34px;height:34px;display:grid;place-items:center;flex:0 0 auto;
+  }
+  .s-title{font-family:"Fraunces",serif;font-weight:600;font-size:19px;flex:1;line-height:1.15}
+  .s-title span{display:block;font-family:"Newsreader",serif;font-weight:400;font-size:13.5px;color:var(--ink-soft);margin-top:2px}
+  .s-count{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-family:"Fraunces",serif;font-weight:600;flex:0 0 auto}
+  .s-bar{height:4px;background:var(--accent-soft)}
+  .s-bar > i{display:block;height:100%;width:0;background:var(--done);transition:width .45s ease}
+
+  .items{padding:6px 20px 18px}
+  .item{
+    display:flex;gap:13px;align-items:flex-start;
+    padding:11px 0;border-top:1px solid rgba(180,160,130,.28);
+  }
+  .item:first-child{border-top:none}
+  .item input{position:absolute;opacity:0;width:0;height:0}
+  .box{
+    flex:0 0 auto;width:21px;height:21px;margin-top:2px;border-radius:6px;
+    border:1.5px solid #b6a98c;background:var(--paper);
+    display:grid;place-items:center;cursor:pointer;transition:.18s;
+  }
+  .box svg{width:13px;height:13px;stroke:var(--paper);stroke-width:3;fill:none;
+    stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .25s}
+  .item.done .box{background:var(--done);border-color:var(--done)}
+  .item.done .box svg{stroke-dashoffset:0}
+  .lbl{cursor:pointer;flex:1;transition:.2s}
+  .lbl b{font-weight:600}
+  .item.done .lbl{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:rgba(120,100,70,.4)}
+  .lbl .meta{display:block;font-size:13px;color:var(--ink-soft);margin-top:1px}
+  .lbl a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+  .lbl a:hover{border-color:var(--accent)}
+
+  footer{margin-top:36px;text-align:center;color:var(--ink-soft);font-size:14px}
+  .reset{
+    background:none;border:1px solid var(--line);color:var(--ink-soft);
+    font-family:"Newsreader",serif;font-size:13.5px;padding:8px 16px;border-radius:99px;cursor:pointer;transition:.2s;
+  }
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  .saved{font-size:12.5px;color:var(--done);min-height:18px;margin-top:12px;transition:.3s;letter-spacing:.02em}
+  .celebrate{color:var(--accent);font-style:italic;font-family:"Fraunces",serif}
+
+  /* Password gate */
+  #gate{position:fixed;inset:0;z-index:100;background:var(--paper);display:grid;place-items:center;padding:24px;background-image:radial-gradient(rgba(120,90,50,.05) 1px, transparent 1px);background-size:4px 4px}
+  #gate.hidden{display:none}
+  .gate-card{max-width:360px;width:100%;text-align:center;opacity:0;animation:rise .5s forwards}
+  .gate-eyebrow{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 12px}
+  .gate-card h2{font-family:"Fraunces",serif;font-weight:900;font-size:32px;margin:0 0 6px;letter-spacing:-.01em}
+  .gate-sub{color:var(--ink-soft);margin:0 0 20px}
+  #gatePass{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:var(--paper-2);font-family:"Newsreader",serif;font-size:16px;color:var(--ink);margin-bottom:12px;outline:none}
+  #gatePass:focus{border-color:var(--accent)}
+  #gateBtn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-family:"Fraunces",serif;font-weight:600;font-size:16px;cursor:pointer;transition:.2s}
+  #gateBtn:hover{background:#a83014}
+  .gate-err{color:var(--accent);min-height:20px;margin:12px 0 0;font-size:14px}
+</style>
+
+<div id="gate">
+  <div class="gate-card">
+    <p class="gate-eyebrow">Private</p>
+    <h2>Pinterest Prep Tracker</h2>
+    <p class="gate-sub">Enter the password to continue.</p>
+    <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password">
+    <button id="gateBtn">Unlock</button>
+    <p class="gate-err" id="gateErr"></p>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Machine Learning Engineer · Study Log</p>
+    <h1>Pinterest&nbsp;Prep <em>tracker</em></h1>
+    <p class="sub">Every step from the guide — foundations through mocks. Check things off as you go; progress saves on its own.</p>
+  </header>
+
+  <div class="meter">
+    <div class="meter-row">
+      <span class="meter-label" id="phaseHint">Getting started</span>
+      <span class="meter-pct"><span id="pctNum">0</span>%<small id="fracNote"></small></span>
+    </div>
+    <div class="bar"><i id="overallBar"></i></div>
+  </div>
+
+  <div id="sections"></div>
+
+  <footer>
+    <div class="saved" id="savedNote"></div>
+    <button class="reset" id="resetBtn">Reset all progress</button>
+    <p style="margin-top:18px;opacity:.7">Tip: confirm whether your ML design round is modeling- or systems-focused.</p>
+  </footer>
+</div>
+
+<script>
+const DATA = [
+  { n:"1", title:"Math & Stats Foundations", sub:"3Blue1Brown + CS229 + MML", items:[
+    {t:"<b>Linear algebra</b> — vectors, dot product/cosine sim, norms, SVD, eigen", m:'3B1B <a href="https://www.youtube.com/@3blue1brown" target="_blank">Essence of Linear Algebra</a> + CS229 LA review'},
+    {t:"<b>Calculus & optimization</b> — gradients, chain rule, GD/Adam, convex vs non-convex", m:'3B1B Essence of Calculus; CS229 convex-opt notes'},
+    {t:"<b>Probability</b> — distributions, Bayes, expectation/variance, MLE & MAP", m:'<a href="https://cs229.stanford.edu" target="_blank">CS229</a> probability review + StatQuest'},
+    {t:"<b>Statistics & A/B testing</b> — hypothesis testing, power, offline↔online metrics", m:'StatQuest; Kohavi <i>Trustworthy Online Controlled Experiments</i>'},
+    {t:"<b>Neural-net intuition</b> — the 3B1B Neural Networks series", m:'Sets up Part 4'},
+  ]},
+  { n:"2", title:"Core ML — CS229 (all 20 lectures)", sub:"Do / Optional / Skip noted per lecture", items:[
+    {t:"<b>L1.</b> Welcome / Introduction", m:'Do · course overview · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+1+Welcome+Introduction+Andrew+Ng" target="_blank">watch</a>'},
+    {t:"<b>L2.</b> Linear Regression & Gradient Descent", m:'Do · MLE → squared error; GD mechanics · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+2+Linear+Regression+Gradient+Descent" target="_blank">watch</a>'},
+    {t:"<b>L3.</b> Locally Weighted & Logistic Regression", m:'Do · sigmoid; cross-entropy via MLE · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+3+Locally+Weighted+Logistic+Regression" target="_blank">watch</a>'},
+    {t:"<b>L4.</b> Perceptron & Generalized Linear Models", m:'Do · where sigmoid & softmax come from · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+4+Perceptron+Generalized+Linear+Models" target="_blank">watch</a>'},
+    {t:"<b>L5.</b> GDA & Naive Bayes", m:'Do · generative vs discriminative; multivariate Gaussian · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+5+GDA+Naive+Bayes" target="_blank">watch</a>'},
+    {t:"<b>L6.</b> Support Vector Machines", m:'Optional · margins; ML literacy · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+6+Support+Vector+Machines" target="_blank">watch</a>'},
+    {t:"<b>L7.</b> Kernels", m:'Optional · the kernel trick · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+7+Kernels" target="_blank">watch</a>'},
+    {t:"<b>L8.</b> Data Splits, Models & Cross-Validation", m:'Do · model selection; overfitting · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+8+Data+Splits+Cross+Validation" target="_blank">watch</a>'},
+    {t:"<b>L9.</b> Approx/Estimation Error & ERM", m:'Do · bias-variance; learning theory · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+9+Estimation+Error+ERM" target="_blank">watch</a>'},
+    {t:"<b>L10.</b> Decision Trees & Ensemble Methods", m:'Do · bagging, boosting, GBDT — core to ranking · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+10+Decision+Trees+Ensemble+Methods" target="_blank">watch</a>'},
+    {t:"<b>L11.</b> Introduction to Neural Networks", m:'Do · architecture, activations · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+11+Introduction+Neural+Networks" target="_blank">watch</a>'},
+    {t:"<b>L12.</b> Backprop & Improving Neural Networks", m:'Do · chain rule in action · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+12+Backprop+Neural+Networks" target="_blank">watch</a>'},
+    {t:"<b>L13.</b> Debugging ML Models & Error Analysis", m:'Do · “how would you improve this model?” · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+13+Debugging+ML+Models+Error+Analysis" target="_blank">watch</a>'},
+    {t:"<b>L14.</b> Expectation-Maximization Algorithms", m:'Optional · latent-variable models · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+14+Expectation+Maximization" target="_blank">watch</a>'},
+    {t:"<b>L15.</b> EM Algorithm & Factor Analysis", m:'Optional · connects to SVD/PCA · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+15+EM+Factor+Analysis" target="_blank">watch</a>'},
+    {t:"<b>L16.</b> Independent Component Analysis & RL", m:'Skip · RL block begins · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+16+Independent+Component+Analysis+RL" target="_blank">watch</a>'},
+    {t:"<b>L17.</b> MDPs & Value/Policy Iteration", m:'Skip · reinforcement learning · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+17+MDPs+Value+Policy+Iteration" target="_blank">watch</a>'},
+    {t:"<b>L18.</b> Continuous-State MDPs & Model Simulation", m:'Skip · reinforcement learning · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+18+Continuous+State+MDP" target="_blank">watch</a>'},
+    {t:"<b>L19.</b> Reward Model & Linear Dynamical Systems", m:'Skip · RL / control · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+19+Reward+Model+Linear+Dynamical+System" target="_blank">watch</a>'},
+    {t:"<b>L20.</b> RL Debugging & Diagnostics", m:'Skip · reinforcement learning · <a href="https://www.youtube.com/results?search_query=Stanford+CS229+Lecture+20+RL+Debugging+Diagnostics" target="_blank">watch</a>'},
+  ]},
+  { n:"3", title:"Recommender Systems", sub:"The heart of the loop", items:[
+    {t:"Concepts — retrieval→ranking→re-rank, two-tower, ANN, negative sampling, cold start", m:''},
+    {t:"Paper — <b>YouTube DNN</b> (Covington 2016)", m:'foundational two-stage blueprint — start here'},
+    {t:"Paper — <b>Wide & Deep</b> (2016)", m:'<a href="https://arxiv.org/abs/1606.07792" target="_blank">arXiv 1606.07792</a>'},
+    {t:"Paper — <b>Two-tower retrieval</b> (Yi 2019)", m:'sampling-bias-corrected · <a href="https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/" target="_blank">paper</a>'},
+    {t:"Paper — <b>Embedding-based Retrieval in FB Search</b> (2020)", m:'two-tower + hard negatives'},
+    {t:"Paper — <b>DLRM</b> (2019)", m:'<a href="https://github.com/facebookresearch/dlrm" target="_blank">sparse/dense ranking arch</a>'},
+    {t:"Paper — <b>MMoE</b> (Ma 2018) — multi-task ranking", m:'basis for multitask heads · <a href="https://dl.acm.org/doi/10.1145/3219819.3220007" target="_blank">paper</a>'},
+    {t:"<b>HelloInterview — Video Recommendations</b> breakdown", m:'<a href="https://www.hellointerview.com/learn/ml-system-design/problem-breakdowns/video-recommendations" target="_blank">your model home-feed answer</a>'},
+  ]},
+  { n:"4", title:"Transformers & GenAI", sub:"Pinterest's feed runs on a transformer", items:[
+    {t:"<b>4.1</b> Attention & transformers — 3B1B chapters", m:'self-attention, multi-head, positional encoding'},
+    {t:"<b>4.1</b> Karpathy — <i>Let's build GPT</i>", m:'<a href="https://www.youtube.com/@AndrejKarpathy" target="_blank">build one in code</a>'},
+    {t:"<b>4.1</b> The Illustrated Transformer + <i>Attention Is All You Need</i>", m:'<a href="https://jalammar.github.io/illustrated-transformer/" target="_blank">illustrated</a> · <a href="https://arxiv.org/abs/1706.03762" target="_blank">paper</a>'},
+    {t:"<b>4.2</b> Transformers in recsys — SASRec, BERT4Rec, BST", m:'the bridge to ranking'},
+    {t:"<b>4.3</b> GenAI/LLMs in recsys & search", m:'<a href="https://eugeneyan.com/writing/recsys-llm/" target="_blank">Eugene Yan: RecSys in the age of LLMs</a>'},
+    {t:"<b>4.3</b> Frontier — generative recommenders (HSTU, Meta 2024)", m:'optional · ranking as a generative sequence task'},
+  ]},
+  { n:"5", title:"ML System Design Framework", sub:"HelloInterview — how to drive the round", items:[
+    {t:"HelloInterview — Intro + <b>Delivery Framework</b>", m:'<a href="https://www.hellointerview.com/learn/ml-system-design/in-a-hurry/delivery" target="_blank">the step-by-step structure</a>'},
+    {t:"Core Concepts — <b>Feature Engineering</b>, Embeddings, Generalization, Evaluation", m:'<a href="https://www.hellointerview.com/learn/ml-system-design/core-concepts/feature-engineering" target="_blank">all four core concepts</a>'},
+    {t:"Breakdown — <b>Harmful Content</b>", m:'<a href="https://www.hellointerview.com/learn/ml-system-design/problem-breakdowns/harmful-content" target="_blank">→ “stop the spread of wrong images”</a>'},
+    {t:"Breakdown — <b>Bot Detection</b>", m:'<a href="https://www.hellointerview.com/learn/ml-system-design/problem-breakdowns/bot-detection" target="_blank">→ fraud / spam</a>'},
+    {t:"Internalize the <b>8-step structure</b> (frame, data, features, retrieval, rank, serve, eval, monitor)", m:'all framework material above is HelloInterview'},
+    {t:"DDIA (you own it) — infra/serving half, targeted chapters below", m:"don't read cover-to-cover"},
+    {t:"DDIA <b>Ch 1</b> — Reliable, Scalable & Maintainable", m:'must-read · p50/p95/p99 latency, throughput vocab'},
+    {t:"DDIA <b>Ch 6</b> — Partitioning / Sharding", m:'must-read · shard feature store / vector DB'},
+    {t:"DDIA <b>Ch 11</b> — Stream Processing", m:'must-read · real-time features (feeds TransAct)'},
+    {t:"DDIA <b>Ch 3</b> — Storage & Retrieval", m:'indexes, LSM vs B-tree → feature store'},
+    {t:"DDIA <b>Ch 5</b> — Replication", m:'read-scaling, replication lag for low-latency serving'},
+    {t:"DDIA <b>Ch 10</b> — Batch Processing", m:'batch embedding/feature generation (PinnerSage-style)'},
+    {t:"<i>DDIA Ch 7 (Transactions) & Ch 9 (Consensus) — optional breadth</i>", m:'lower ROI for ML serving path'},
+  ]},
+  { n:"6", title:"Pinterest-Specific", sub:"Speak their language", items:[
+    {t:"<b>PinSage</b> (KDD 2018) — graph-conv pin embeddings", m:''},
+    {t:"<b>PinnerSage</b> (KDD 2020) — multi-modal user embeddings", m:'<a href="https://arxiv.org/abs/2007.03634" target="_blank">arXiv 2007.03634</a>'},
+    {t:"<b>ItemSage</b> (KDD 2022) — product embeddings + HNSW serving", m:''},
+    {t:"<b>PinnerFormer</b> (KDD 2022) — transformer user representation", m:'bridge PinnerSage→TransAct · <a href="https://arxiv.org/abs/2205.04507" target="_blank">arXiv 2205.04507</a>'},
+    {t:"<b>TransAct</b> (KDD 2023) — the transformer Homefeed ranker", m:'<a href="https://arxiv.org/abs/2306.00248" target="_blank">arXiv 2306.00248</a> — the keystone'},
+    {t:"<b>OmniSearchSage</b> (KDD 2024) — Pinterest Search embeddings", m:'for the search prompt · <a href="https://arxiv.org/abs/2404.16260" target="_blank">arXiv 2404.16260</a>'},
+    {t:"Browse the <b>Pinterest Engineering blog</b>", m:'<a href="https://medium.com/pinterest-engineering" target="_blank">recent feed/ads/GenAI posts</a>'},
+  ]},
+  { n:"7", title:"Coding (parallel track)", sub:"Patterns + real Pinterest-tagged list", items:[
+    {t:"NeetCode — Arrays & Hashing", m:''},
+    {t:"NeetCode — Two Pointers, Sliding Window", m:''},
+    {t:"NeetCode — Stacks, Trees", m:''},
+    {t:"NeetCode — <b>Graphs</b> (emphasis)", m:'Pinterest framing: similar-image graphs · <a href="https://neetcode.io" target="_blank">neetcode.io</a>'},
+    {t:"NeetCode — Heaps, Intervals", m:''},
+    {t:"<b>Pinterest-tagged LeetCode</b> — last 6 months, by frequency", m:'from your list · solve top-down · practice out loud'},
+    {t:"<b>332.</b> Reconstruct Itinerary", m:'Hard · freq 100% · graph/Euler path · <a href="https://leetcode.com/problems/reconstruct-itinerary/" target="_blank">open</a>'},
+    {t:"<b>465.</b> Optimal Account Balancing", m:'Hard · freq 86.5% · backtracking · <a href="https://leetcode.com/problems/optimal-account-balancing/" target="_blank">open</a>'},
+    {t:"<b>815.</b> Bus Routes", m:'Hard · freq 86.5% · BFS/graph · <a href="https://leetcode.com/problems/bus-routes/" target="_blank">open</a>'},
+    {t:"<b>1055.</b> Shortest Way to Form String", m:'Med · freq 82.5% · greedy/two-pointer · <a href="https://leetcode.com/problems/shortest-way-to-form-string/" target="_blank">open</a>'},
+    {t:"<b>1110.</b> Delete Nodes And Return Forest", m:'Med · freq 82.5% · tree DFS · <a href="https://leetcode.com/problems/delete-nodes-and-return-forest/" target="_blank">open</a>'},
+    {t:"<b>1244.</b> Design A Leaderboard", m:'Med · freq 82.5% · design/heap · <a href="https://leetcode.com/problems/design-a-leaderboard/" target="_blank">open</a>'},
+    {t:"<b>410.</b> Split Array Largest Sum", m:'Hard · freq 77.6% · binary search / DP · <a href="https://leetcode.com/problems/split-array-largest-sum/" target="_blank">open</a>'},
+    {t:"<b>322.</b> Coin Change", m:'Med · freq 71.2% · DP · <a href="https://leetcode.com/problems/coin-change/" target="_blank">open</a>'},
+    {t:"<b>282.</b> Expression Add Operators", m:'Hard · freq 71.2% · backtracking · <a href="https://leetcode.com/problems/expression-add-operators/" target="_blank">open</a>'},
+    {t:"<b>43.</b> Multiply Strings", m:'Med · freq 71.2% · math/strings · <a href="https://leetcode.com/problems/multiply-strings/" target="_blank">open</a>'},
+    {t:"<b>642.</b> Design Search Autocomplete System", m:'Hard · freq 71.2% · trie/design · <a href="https://leetcode.com/problems/design-search-autocomplete-system/" target="_blank">open</a>'},
+    {t:"<b>311.</b> Sparse Matrix Multiplication", m:'Med · freq 62.2% · matrix/hashing · <a href="https://leetcode.com/problems/sparse-matrix-multiplication/" target="_blank">open</a>'},
+    {t:"<b>1580.</b> Put Boxes Into the Warehouse II", m:'Med · freq 62.2% · greedy/two-pointer · <a href="https://leetcode.com/problems/put-boxes-into-the-warehouse-ii/" target="_blank">open</a>'},
+    {t:"<b>1564.</b> Put Boxes Into the Warehouse I", m:'Med · freq 62.2% · greedy/two-pointer · <a href="https://leetcode.com/problems/put-boxes-into-the-warehouse-i/" target="_blank">open</a>'},
+  ]},
+  { n:"8", title:"Mocks & Practice", sub:"Final stretch", items:[
+    {t:"Drill — design the <b>Pinterest home feed</b>", m:'use Video Recs + TransAct as your model'},
+    {t:"Drill — <b>ads ranking</b> & <b>search / Related Pins</b>", m:''},
+    {t:"Drill — <b>fraud / spam</b> detection", m:''},
+    {t:"Concept round — 2–3 min story per past project + “why X over Y?”", m:''},
+    {t:"Behavioral — STAR stories + “why Pinterest”", m:''},
+    {t:"Book a mock interview", m:'HelloInterview / Pramp / interviewing.io'},
+  ]},
+];
+
+const KEY = "pinterest-mle-progress-v1";
+const sectionsEl = document.getElementById('sections');
+let state = {};       // id -> true
+let total = 0;
+
+// Build IDs and DOM
+DATA.forEach((sec, si) => {
+  const d = document.createElement('details');
+  if (si < 2) d.open = true;
+  d.style.animationDelay = (si * 60) + 'ms';
+
+  const sum = document.createElement('summary');
+  sum.innerHTML = `
+    <span class="chev">&rsaquo;</span>
+    <span class="s-num">${sec.n}</span>
+    <span class="s-title">${sec.title}<span>${sec.sub}</span></span>
+    <span class="s-count" data-count="${si}">0/${sec.items.length}</span>`;
+  d.appendChild(sum);
+
+  const sbar = document.createElement('div');
+  sbar.className = 's-bar';
+  sbar.innerHTML = `<i data-sbar="${si}"></i>`;
+  d.appendChild(sbar);
+
+  const list = document.createElement('div');
+  list.className = 'items';
+  sec.items.forEach((it, ii) => {
+    const id = `s${si}i${ii}`;
+    total++;
+    const row = document.createElement('label');
+    row.className = 'item';
+    row.dataset.id = id;
+    row.dataset.sec = si;
+    row.innerHTML = `
+      <input type="checkbox" id="${id}">
+      <span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></span>
+      <span class="lbl">${it.t}${it.m ? `<span class="meta">${it.m}</span>` : ''}</span>`;
+    list.appendChild(row);
+  });
+  d.appendChild(list);
+  sectionsEl.appendChild(d);
+});
+
+// Storage helpers — localStorage (persists on GitHub Pages); graceful fallback
+function loadState(){
+  try { const v = localStorage.getItem(KEY); if (v) state = JSON.parse(v); }
+  catch(e){ state = {}; }
+}
+let saveTimer;
+function saveState(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); flashSaved("Saved"); }
+  catch(e){ flashSaved("Saved for this session"); }
+}
+function flashSaved(msg){
+  const el = document.getElementById('savedNote');
+  el.textContent = msg;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=> el.textContent = "", 1600);
+}
+
+function applyState(){
+  document.querySelectorAll('.item').forEach(row=>{
+    const on = !!state[row.dataset.id];
+    row.classList.toggle('done', on);
+    row.querySelector('input').checked = on;
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  let done = 0;
+  DATA.forEach((sec, si)=>{
+    let sd = 0;
+    sec.items.forEach((_, ii)=>{ if(state[`s${si}i${ii}`]) sd++; });
+    done += sd;
+    document.querySelector(`[data-count="${si}"]`).textContent = `${sd}/${sec.items.length}`;
+    document.querySelector(`[data-sbar="${si}"]`).style.width = (sd/sec.items.length*100)+'%';
+  });
+  const pct = Math.round(done/total*100);
+  document.getElementById('overallBar').style.width = pct+'%';
+  document.getElementById('pctNum').textContent = pct;
+  document.getElementById('fracNote').textContent = ` · ${done}/${total}`;
+
+  const hint = document.getElementById('phaseHint');
+  if (pct === 0) hint.textContent = "Getting started";
+  else if (pct === 100){ hint.innerHTML = '<span class="celebrate">All done — go get it.</span>'; }
+  else if (pct < 30) hint.textContent = "Building foundations";
+  else if (pct < 60) hint.textContent = "Into the core material";
+  else if (pct < 85) hint.textContent = "System design & Pinterest deep-dive";
+  else hint.textContent = "Mock & polish phase";
+}
+
+// Events
+document.querySelectorAll('.item input').forEach(cb=>{
+  cb.addEventListener('change', e=>{
+    const row = e.target.closest('.item');
+    state[row.dataset.id] = e.target.checked;
+    if(!e.target.checked) delete state[row.dataset.id];
+    row.classList.toggle('done', e.target.checked);
+    updateProgress();
+    saveState();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(!confirm("Reset all progress?")) return;
+  state = {};
+  applyState();
+  saveState();
+});
+
+// App start (runs after unlock)
+function startApp(){ loadState(); applyState(); }
+
+// Password gate (client-side; intentionally lightweight)
+const PASS_HASH = "ba997e3bc1cdc3a0ba6642309eb362e02f0d215e93778b2e2a16c2f69e3e0b37";
+const UNLOCK_KEY = "pmt-unlocked-v1";
+const gateEl = document.getElementById('gate');
+
+async function sha256hex(s){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function unlock(){ gateEl.classList.add('hidden'); startApp(); }
+async function tryUnlock(){
+  const err = document.getElementById('gateErr');
+  const pass = document.getElementById('gatePass').value;
+  try {
+    const h = await sha256hex(pass);
+    if (h === PASS_HASH){ try{ localStorage.setItem(UNLOCK_KEY,'1'); }catch(e){} unlock(); }
+    else { err.textContent = "Incorrect password."; }
+  } catch(e){
+    err.textContent = "Needs to run over https (e.g. GitHub Pages).";
+  }
+}
+document.getElementById('gateBtn').addEventListener('click', tryUnlock);
+document.getElementById('gatePass').addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+
+let alreadyUnlocked = false;
+try { alreadyUnlocked = localStorage.getItem(UNLOCK_KEY) === '1'; } catch(e){}
+if (alreadyUnlocked) unlock();
+else document.getElementById('gatePass').focus();
+</script>
